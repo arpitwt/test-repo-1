@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Tic-Tac-Toe</title>
+<style>
+body { font-family: sans-serif; text-align: center; }
+.board { display: grid; grid-template-columns: repeat(3, 80px); gap: 6px; justify-content: center; }
+.board button { height: 80px; font-size: 32px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7/babel.min.js"></script>
+<script type="text/babel" data-presets="react">
+const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+function winner(cells) {
+  const line = LINES.find(([a, b, c]) => cells[a] && cells[a] === cells[b] && cells[a] === cells[c]);
+  return line ? cells[line[0]] : null;
+}
+
+function App() {
+  const [cells, setCells] = React.useState(Array(9).fill(null));
+  const [xTurn, setXTurn] = React.useState(true);
+  const won = winner(cells);
+  const draw = !won && cells.every(Boolean);
+
+  function play(i) {
+    if (won || cells[i]) return;
+    const next = [...cells];
+    next[i] = xTurn ? "X" : "O";
+    setCells(next);
+    setXTurn(!xTurn);
+  }
+
+  function reset() {
+    setCells(Array(9).fill(null));
+    setXTurn(true);
+  }
+
+  const status = won ? `${won} wins!` : draw ? "It's a draw" : `${xTurn ? "X" : "O"}'s turn`;
+
+  return (
+    <main>
+      <h1>Tic-Tac-Toe</h1>
+      <p>{status}</p>
+      <div className="board">
+        {cells.map((cell, i) => (
+          <button key={i} onClick={() => play(i)}>{cell}</button>
+        ))}
+      </div>
+      <p><button onClick={reset}>Restart</button></p>
+    </main>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
